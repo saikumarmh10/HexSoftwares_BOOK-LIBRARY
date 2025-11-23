@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Personal Library App - Minimal Tests</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        h1 { border-bottom: 2px solid #ccc; padding-bottom: 10px; }
+        .test-section { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 5px; }
+        .test-status { font-weight: bold; margin-top: 10px; }
+        .pass { color: green; }
+        .fail { color: red; }
+    </style>
+    <script type="module">
+        // Minimal Tests using ES6 imports
+        import { liveSearch } from './js/search.js';
+        import { debounce } from './js/utils.js';
+
+        // Sample Data for testing
+        const testBooks = [
+            { id: 'a', title: 'The Cat in the Hat', author: 'Dr. Seuss', isbn: '12345', genres: ['Children'] },
+            { id: 'b', title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '67890', genres: ['Fiction', 'Classic'] },
+            { id: 'c', title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '54321', genres: ['Science'] }
+        ];
+
+        // --- Test 1: Live Search ---
+        const testLiveSearch = () => {
+            let status = 'PASS';
+            let results = '';
+
+            // 1. Title Match
+            const r1 = liveSearch(testBooks, 'Gatsby');
+            if (r1.length !== 1 || r1[0].id !== 'b' || !r1[0].matchedFields.includes('title')) {
+                status = 'FAIL';
+                results += 'Test 1.1 (Title Match) Failed. ';
+            }
+
+            // 2. Author Match
+            const r2 = liveSearch(testBooks, 'Seuss');
+            if (r2.length !== 1 || r2[0].id !== 'a' || !r2[0].matchedFields.includes('author')) {
+                status = 'FAIL';
+                results += 'Test 1.2 (Author Match) Failed. ';
+            }
+
+            // 3. No Match
+            const r3 = liveSearch(testBooks, 'Atlantis');
+            if (r3.length !== 0) {
+                status = 'FAIL';
+                results += 'Test 1.3 (No Match) Failed. ';
+            }
+
+            // 4. Case Insensitive
+            const r4 = liveSearch(testBooks, 'science');
+            if (r4.length !== 1 || r4[0].id !== 'c') {
+                status = 'FAIL';
+                results += 'Test 1.4 (Case Insensitive Genre Match) Failed. ';
+            }
+            
+            // 5. Empty Search Term
+            const r5 = liveSearch(testBooks, '');
+            if (r5.length !== 3) {
+                status = 'FAIL';
+                results += 'Test 1.5 (Empty Search Term) Failed. ';
+            }
+
+
+            document.getElementById('test-search-status').innerHTML = `<span class="${status.toLowerCase()}">${status}</span>`;
+            document.getElementById('test-search-results').textContent = results || 'All search checks passed.';
+        };
+
+        // --- Test 2: Debounce Utility ---
+        const testDebounce = () => {
+            return new Promise((resolve) => {
+                let status = 'PASS';
+                let callCount = 0;
+                let lastCallTime = 0;
+                const delay = 100;
+
+                const increment = () => {
+                    callCount++;
+                    lastCallTime = Date.now();
+                };
+                
+                const debouncedIncrement = debounce(increment, delay);
+
+                // Call 3 times quickly
+                debouncedIncrement();
+                debouncedIncrement();
+                debouncedIncrement(); 
+                
+                // Only one call should be processed after the delay
+                setTimeout(() => {
+                    if (callCount !== 1) {
+                        status = 'FAIL';
+                    }
+                    
+                    // Call it once more after a long pause
+                    setTimeout(() => {
+                        const timeAfterFirstCall = Date.now();
+                        debouncedIncrement(); // Should trigger a new call
+
+                        setTimeout(() => {
+                            if (callCount !== 2) {
+                                status = 'FAIL';
+                            }
+                            
+                            const results = status === 'PASS' ? 'Debounce executed once for fast calls, and once for the delayed call.' : `Call count was ${callCount}, expected 2.`;
+                            
+                            document.getElementById('test-debounce-status').innerHTML = `<span class="${status.toLowerCase()}">${status}</span>`;
+                            document.getElementById('test-debounce-results').textContent = results;
+                            resolve();
+
+                        }, delay + 10); // Wait for the second call to resolve
+
+                    }, delay * 2); // Wait long enough for the first call to finish
+
+                }, delay + 10); // Wait just past the debounce window
+            });
+        };
+
+        // --- Run All Tests ---
+        const runTests = async () => {
+            testLiveSearch();
+            await testDebounce();
+        };
+
+        document.addEventListener('DOMContentLoaded', runTests);
+    </script>
+</head>
+<body>
+    <h1>Personal Library App - Minimal Functional Tests</h1>
+
+    <p>These tests confirm the basic functionality of key utility and search modules.</p>
+
+    <div class="test-section">
+        <h2>1. Live Search (`search.js`)</h2>
+        <p>Checks search by Title, Author, and Genre, including case insensitivity.</p>
+        <div class="test-status" id="test-search-status">Running...</div>
+        <p id="test-search-results"></p>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Debounce Utility (`utils.js`)</h2>
+        <p>Checks that multiple fast calls result in a single delayed execution.</p>
+        <div class="test-status" id="test-debounce-status">Running...</div>
+        <p id="test-debounce-results"></p>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Personal Book Library</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="animations.css">
+    <script type="module" src="app.js" defer></script>
+</head>
+<body>
+    <header class="app-header">
+        <h1 class="logo" tabindex="0">
+            <span aria-hidden="true">📚</span> My Digital Library
+        </h1>
+        <div class="header-actions">
+            <div class="search-container sticky-search">
+                <label for="search-input" class="sr-only">Search Books</label>
+                <input type="search" id="search-input" placeholder="Search by title, author, or ISBN (Shortcut: /)" 
+                       aria-label="Search the book catalog" role="search" aria-controls="book-list">
+                <span class="icon-search" aria-hidden="true">🔍</span>
+            </div>
+
+            <button id="dark-mode-toggle" class="icon-button" aria-label="Toggle Dark Mode">
+                <span class="icon-sun-moon" aria-hidden="true">🌙</span>
+            </button>
+            
+            <button id="add-book-btn" class="primary-btn" aria-label="Add a New Book (Shortcut: N)">
+                <span aria-hidden="true">+</span> New Book
+            </button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="dashboard" class="dashboard-grid" aria-label="Library Statistics">
+            <div class="stat-card total-books" role="status">
+                <h3>Total Books</h3>
+                <p id="stat-total" class="stat-value">0</p>
+            </div>
+            <div class="stat-card currently-reading" role="status">
+                <h3>Reading Now</h3>
+                <p id="stat-reading" class="stat-value">0</p>
+            </div>
+            <div class="stat-card borrowed-out" role="status">
+                <h3>Borrowed Out</h3>
+                <p id="stat-borrowed" class="stat-value">0</p>
+            </div>
+            <div class="stat-card favorites" role="status">
+                <h3>Favorites</h3>
+                <p id="stat-favorites" class="stat-value">0</p>
+            </div>
+        </section>
+
+        <section id="controls-section" class="controls-panel" aria-label="Catalog Filters and Sort">
+            <div class="filter-controls">
+                <label for="genre-filter" class="control-label">Filter by Genre:</label>
+                <div id="genre-filter-chips" class="genre-chips">
+                    <button class="filter-chip active" data-genre="all">All Genres</button>
+                </div>
+            </div>
+
+            <div class="sort-controls">
+                <label for="sort-select" class="control-label">Sort By:</label>
+                <select id="sort-select" aria-controls="book-list">
+                    <option value="title_asc">Title (A-Z)</option>
+                    <option value="author_asc">Author (A-Z)</option>
+                    <option value="year_desc">Year (Newest)</option>
+                    <option value="rating_desc">Rating (Highest)</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="book-catalog" aria-label="Book Catalog">
+            <h2 class="sr-only">Catalog Listing</h2>
+            <div id="book-list" class="book-grid" role="feed">
+                </div>
+            <div id="empty-state" class="empty-state hidden">
+                <p class="empty-state-text">
+                    <span aria-hidden="true">🧐</span> No books found matching your criteria.
+                </p>
+                <p>Try resetting your filters or adding a new book!</p>
+            </div>
+        </section>
+
+        <section class="data-management" aria-label="Data Management">
+            <button id="export-json-btn" class="secondary-btn">Export Data (JSON)</button>
+            <label for="import-json-file" class="secondary-btn upload-label" role="button" tabindex="0">
+                Import Data (JSON)
+                <input type="file" id="import-json-file" accept=".json" class="sr-only" aria-hidden="true">
+            </label>
+            <button id="clear-all-data" class="tertiary-btn danger-btn">Clear All Data</button>
+        </section>
+    </main>
+
+    <div id="modal-overlay" class="modal-overlay hidden" aria-hidden="true">
+        <div id="book-modal" class="modal book-form-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <h2 id="modal-title" class="modal-title">Add New Book</h2>
+            <form id="book-form">
+                <div class="form-grid">
+                    <div class="form-group span-2">
+                        <label for="title">Title <span aria-hidden="true">*</span></label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="author">Author <span aria-hidden="true">*</span></label>
+                        <input type="text" id="author" name="author" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="isbn">ISBN</label>
+                        <input type="text" id="isbn" name="isbn">
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Year</label>
+                        <input type="number" id="year" name="year" min="1" max="2100">
+                    </div>
+                    <div class="form-group">
+                        <label for="pages">Pages</label>
+                        <input type="number" id="pages" name="pages" min="1">
+                    </div>
+                    <div class="form-group span-2">
+                        <label for="genres">Genres (Comma Separated)</label>
+                        <input type="text" id="genres" name="genres" placeholder="Fiction, Thriller, Science">
+                    </div>
+                    <div class="form-group span-2">
+                        <label for="cover-url">Cover Image URL</label>
+                        <input type="url" id="cover-url" name="cover-url" placeholder="https://example.com/cover.jpg">
+                    </div>
+                    <div class="form-group span-2">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="rating">Rating</label>
+                        <input type="number" id="rating" name="rating" min="0" max="10" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Reading Status</label>
+                        <select id="status" name="status">
+                            <option value="To Read">To Read</option>
+                            <option value="Reading">Reading</option>
+                            <option value="Read">Read</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn save-btn">Save Book</button>
+                    <button type="button" class="secondary-btn close-modal-btn">Cancel</button>
+                    <button type="button" id="delete-book-btn" class="tertiary-btn danger-btn hidden">Delete</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="detail-modal" class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+            </div>
+
+        <div id="borrow-modal" class="modal borrow-modal" role="dialog" aria-modal="true" aria-labelledby="borrow-title">
+            <h2 id="borrow-title" class="modal-title">Lending Management</h2>
+            <form id="borrow-form">
+                <input type="hidden" id="borrow-book-id">
+                <div class="form-group">
+                    <label for="borrower-name">Borrower Name <span aria-hidden="true">*</span></label>
+                    <input type="text" id="borrower-name" name="borrower-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="borrow-date">Borrow Date <span aria-hidden="true">*</span></label>
+                    <input type="date" id="borrow-date" name="borrow-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="due-date">Due Date</label>
+                    <input type="date" id="due-date" name="due-date">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn save-btn">Lend Book</button>
+                    <button type="button" class="secondary-btn close-modal-btn">Cancel</button>
+                </div>
+            </form>
+            <div id="return-form" class="hidden">
+                <p>This book is currently lent to: <strong id="current-borrower-name"></strong></p>
+                <div class="form-group">
+                    <label for="return-date">Return Date <span aria-hidden="true">*</span></label>
+                    <input type="date" id="return-date" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="return-book-btn" class="primary-btn save-btn">Return Book</button>
+                    <button type="button" class="secondary-btn close-modal-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="toast" class="toast hidden" aria-live="polite" aria-atomic="true">
+        <span id="toast-message"></span>
+        <button id="toast-undo-btn" class="tertiary-btn toast-undo-btn hidden">Undo</button>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2025 Personal Library App | Built with Vanilla JS & Accessibility in Mind</p>
+    </footer>
+</body>
+</html>

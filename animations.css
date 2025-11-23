@@ -1,0 +1,66 @@
+/**
+ * Personal Library App - Animations
+ * Author: Gemini
+ * Description: Contains keyframe animations and transition helpers.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* 1. Keyframes                                */
+/* -------------------------------------------------------------------------- */
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulseFavorite {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Animation Classes                           */
+/* -------------------------------------------------------------------------- */
+
+/* General Fade/Slide Transition for components (applied via JS visibility toggle) */
+.book-card, .stat-card, .filter-chip {
+    transition: all var(--transition-speed) ease-out;
+}
+
+/* Book Card entry animation */
+.book-card.animate-in {
+    animation: slideInUp 0.4s ease-out backwards;
+}
+
+/* Toast Animation */
+.toast.visible {
+    animation: toastSlideIn 0.3s ease-out forwards;
+}
+
+/* Favorite Icon Animation */
+.icon-favorite.animating {
+    animation: pulseFavorite 0.5s ease-out;
+}
